@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Traxión Predictive Ops Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Montserrat:wght@400;600;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --traxion-green: #D0DF00;
+            --traxion-green-hover: #b8c900;
+            --bg-light: #f4f7fc;
+            --card-bg: #ffffff;
+            --risk-low: #10b981;
+            --risk-med: #f59e0b;
+            --risk-high: #ef4444;
+            --text-main: #1e2a2e;
+            --text-label: #94a3b8;
+            --border-light: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-light); color: var(--text-main); min-height: 100vh; overflow-x: hidden; }
+
+        .container { width: 100%; max-width: 1300px; margin: 0 auto; padding: 1.5rem; }
+
+        /* ======== HEADER ======== */
+        .header {
+            display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap;
+            padding: 1rem 1.5rem; background: var(--card-bg); border-radius: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border-light);
+            border-left: 5px solid var(--traxion-green);
+        }
+        .logo {
+            background: var(--card-bg); width: 45px; height: 45px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+            font-weight: 800; font-size: 1.4rem; color: var(--traxion-green);
+            font-family: 'Roboto Condensed', sans-serif; border: 1px solid var(--traxion-green);
+        }
+        .header h1 { font-family: 'Roboto Condensed'; letter-spacing: 1px; font-size: 1.3rem; margin: 0; }
+        .header h1 span { color: var(--traxion-green-hover); }
+
+        .glass-card { background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 24px; padding: 2rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); }
+
+        /* ======== SECCIÓN FORMULARIO + IMAGEN ======== */
+        .intro-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;
+            max-width: 1200px; margin: 0 auto; align-items: stretch;
+        }
+        
+        .form-section { font-family: 'Montserrat', sans-serif; display: flex; flex-direction: column; justify-content: center; }
+        .form-section h3 { font-weight: 700; margin-bottom: 1.5rem; color: var(--text-main); font-size: 1.2rem; }
+        
+        .hero-image-container {
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 24px; overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-light); background: #e2e8f0; 
+            min-height: 300px;
+        }
+        .hero-image { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        .full-width { grid-column: span 2; }
+        label { font-family: 'Montserrat', sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-label); font-weight: 700; margin-bottom: 6px; display: block; }
+        input, select, textarea { font-family: 'Montserrat', sans-serif; width: 100%; background: #ffffff; border: 1px solid var(--border-light); padding: 0.9rem 1rem; border-radius: 12px; color: var(--text-main); transition: 0.3s; font-size: 0.9rem; }
+        input:focus, select:focus, textarea:focus { border-color: var(--traxion-green); box-shadow: 0 0 0 3px rgba(208, 223, 0, 0.15); outline: none; }
+
+        .btn { font-family: 'Montserrat', sans-serif; background: var(--traxion-green); color: #000; font-weight: 700; padding: 1rem 1.5rem; border-radius: 12px; border: none; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; justify-content: center; text-transform: uppercase; font-size: 0.9rem; text-align: center; }
+        .btn:hover { background: var(--traxion-green-hover); transform: translateY(-2px); }
+        .chat-col .btn { font-family: 'Inter', sans-serif; text-transform: none; font-size: 0.85rem; padding: 0.8rem 1rem; }
+
+        /* ======== DASHBOARD (CHAT + VISUAL) ======== */
+        .analysis-panel { display: none; grid-template-columns: 1.1fr 0.9fr; gap: 2rem; align-items: start; }
+        
+        .chat-col { display: flex; flex-direction: column; height: 850px; }
+        .chat-header { padding-bottom: 1rem; border-bottom: 1px solid var(--border-light); margin-bottom: 1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; text-transform: uppercase; font-size: 1rem; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 1rem; background: #fafcff; border-radius: 16px; border: 1px solid var(--border-light); }
+        
+        .bot-msg { background: #ffffff; border: 1px solid var(--border-light); align-self: flex-start; border-radius: 16px 16px 16px 4px; padding: 1rem; max-width: 95%; line-height: 1.5; font-size: 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .user-msg { background: var(--traxion-green); color: #000; align-self: flex-end; border-radius: 16px 16px 4px 16px; padding: 0.8rem 1rem; font-weight: 600; font-size: 0.9rem; max-width: 90%; }
+        
+        .chat-input-area { padding: 1rem 0 0; border-top: 1px solid var(--border-light); display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+        .chat-input-area .input-group { display: flex; gap: 0.5rem; width: 100%; flex-wrap: wrap; }
+        .chat-input-area .input-group input { flex: 1; min-width: 120px; }
+
+        /* ======== ESPACIO VISUAL (CORREGIDO PARA LLANTA COMPLETA) ======== */
+        .visual-col { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
+        
+        /* Se cambió overflow: hidden a overflow: visible para evitar recortes de la llanta */
+        .visual-scene-wrapper { width: 100%; display: flex; justify-content: center; overflow: visible; padding-top: 1rem; }
+        
+        .visual-scene {
+            position: relative; width: 380px; height: 230px; 
+            flex-shrink: 0; 
+        }
+        
+        canvas#speedCanvas { position: absolute; bottom: 0; left: 0; width: 380px; height: 230px; z-index: 1; }
+
+        .tire-container {
+            position: absolute; 
+            /* Se alinea el centro exacto de la llanta con el eje del arco de colores (10px arriba del fondo) */
+            bottom: -120px; 
+            left: 50%; transform: translateX(-50%);
+            width: 260px; height: 260px; z-index: 15; 
+            display: flex; align-items: center; justify-content: center;
+        }
+        .tire-img { width: 100%; height: 100%; object-fit: contain; animation: spinTire 4s linear infinite; border-radius: 50%; }
+        @keyframes spinTire { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .truck-pivot {
+            /* Pivota exactamente en el centro del arco del canvas */
+            position: absolute; bottom: 10px; left: 50%; width: 0; height: 0; z-index: 20;
+            transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .truck-entity-box {
+            /* Se ubica en el extremo del radio para abrazar perfectamente la llanta */
+            position: absolute; left: -65px; top: -210px; 
+            transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .truck-content {
+            display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+            animation: floatTruck 2.5s ease-in-out infinite;
+        }
+        @keyframes floatTruck {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .truck-content img { width: 130px; height: auto; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.2)); }
+        
+        .truck-labels {
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(4px);
+            padding: 0.3rem 0.7rem; border-radius: 8px; text-align: center;
+            font-size: 0.75rem; border: 1px solid rgba(0,0,0,0.1); box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            min-width: 100px;
+        }
+
+        /* ======== CONTENEDOR DE TELEMETRÍA ======== */
+        .telemetry-container {
+            width: 100%; margin-top: 150px; /* Separación amplia para la llanta visible */
+            padding: 1.8rem; background: var(--card-bg);
+            border: 2px solid var(--border-light); border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+            display: flex; flex-direction: column; gap: 1rem; z-index: 30; position: relative;
+        }
+
+        .risk-alert { width: 100%; padding: 1.2rem; border-radius: 12px; text-align: center; font-weight: 700; font-size: 0.95rem; background: var(--bg-light); border: 1px solid var(--border-light); }
+        
+        .supuestos-box { 
+            padding: 1.2rem; font-size: 0.85rem; background: var(--bg-light); 
+            border-radius: 12px; line-height: 1.6; border: 1px solid var(--border-light); 
+        }
+        .supuestos-box ul { margin-top: 10px; margin-bottom: 12px; padding-left: 20px; color: var(--text-main); }
+        .supuestos-box li { margin-bottom: 6px; }
+        
+        .recommendation-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-light); }
+        .action-buttons { display: none; flex-direction: column; gap: 0.8rem; width: 100%; margin-top: 0.5rem; }
+        .action-buttons .row-btns { display: flex; gap: 0.8rem; width: 100%; }
+        .action-buttons .btn { flex: 1; justify-content: center; }
+
+        /* ======== MODALES ======== */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; }
+        .modal-content { font-family: 'Montserrat', sans-serif; background: white; padding: 2rem; border-radius: 24px; width: 100%; max-width: 500px; border: 2px solid var(--traxion-green); box-shadow: 0 20px 40px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+        .modal-content h3 { font-size: 1.1rem; }
+
+        @keyframes shakeHeavy {
+          0% { transform: translate(1px, 1px) rotate(0deg); }
+          25% { transform: translate(-2px, -1px) rotate(-1deg); }
+          50% { transform: translate(2px, 1px) rotate(1deg); }
+          75% { transform: translate(-1px, 2px) rotate(-1deg); }
+          100% { transform: translate(1px, -1px) rotate(1deg); }
+        }
+        .shake-heavy { animation: shakeHeavy 0.2s infinite; filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.5)); }
+
+        @media (max-width: 992px) {
+            .intro-container { grid-template-columns: 1fr; gap: 1.5rem; }
+            .analysis-panel { grid-template-columns: 1fr; gap: 2rem; }
+            .chat-col { height: 600px; }
+            .hero-image-container { min-height: 200px; }
+            .action-buttons .row-btns { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo">T</div>
+        <h1>TRAXIÓN | <span>PREDICTIVE OPS CENTER</span></h1>
+    </div>
+
+    <div id="introContainer" class="intro-container">
+        <div class="glass-card form-section">
+            <h3><i class="fas fa-file-contract"></i> Registro de Operación</h3>
+            <div class="form-grid">
+                <div class="form-group"><label>Conductor Asignado</label><input type="text" id="driverName" placeholder="Nombre completo"></div>
+                <div class="form-group"><label>Email Corporativo</label><input type="email" id="driverEmail" placeholder="correo@traxion.com"></div>
+                <div class="form-group"><label>ID Económico Unidad</label><input type="text" id="truckId" placeholder="Ej: TRK-911"></div>
+                <div class="form-group">
+                    <label>Tipo de Mantenimiento</label>
+                    <select id="maintType">
+                        <option value="Preventivo">Preventivo</option>
+                        <option value="Correctivo">Correctivo</option>
+                        <option value="Predictivo Avanzado">Predictivo Avanzado</option>
+                    </select>
+                </div>
+                <div class="form-group full-width"><label>Observaciones Previas (Opcional)</label><input id="generalState" placeholder="Indique observaciones de inspección visual o anomalías..."></div>
+            </div>
+            <button id="submitFormBtn" class="btn" style="margin-top: 1.5rem; width: 100%;">
+                ACTIVAR EVALUACIÓN PREDICTIVA <i class="fas fa-microchip"></i>
+            </button>
+        </div>
+
+        <div class="hero-image-container">
+            <img src="./assets/Flota Traxion.jpg" alt="Flota Traxión" class="hero-image">
+        </div>
+    </div>
+
+    <div id="analysisPanel" class="analysis-panel">
+        <div class="glass-card chat-col">
+            <div class="chat-header"><i class="fas fa-robot" style="color: var(--traxion-green-hover);"></i> TRAXIONINI DIAGNOSTICS</div>
+            <div id="chatMessages" class="chat-messages"></div>
+            <div id="chatInputArea" class="chat-input-area"></div>
+        </div>
+
+        <div class="visual-col">
+            <div class="visual-scene-wrapper">
+                <div class="visual-scene" id="sceneParent">
+                    <canvas id="speedCanvas"></canvas>
+                    <div class="tire-container">
+                        <img id="tireImage" class="tire-img" src="./assets/llanta.png" alt="Llanta giratoria">
+                    </div>
+                    <div class="truck-pivot" id="truckPivot">
+                        <div class="truck-entity-box" id="truckBox">
+                            <div class="truck-content">
+                                <img id="truckImage" src="camion_bien.png" alt="Camión">
+                                <div class="truck-labels">
+                                    <b id="dispId" style="color: var(--text-main);">TX-PENDING</b><br>
+                                    <b id="labelRiesgo">BAJO</b>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="telemetry-container">
+                <div id="riskAlert" class="risk-alert">ESPERANDO DATOS PARA CÁLCULO DE RIESGO...</div>
+                
+                <div id="supuestosBox" class="supuestos-box">
+                    <strong style="font-family: 'Montserrat', sans-serif; font-size: 0.95rem;">Resumen Operativo de la Unidad:</strong>
+                    <div id="supuestosText">
+                        <ul style="color: var(--text-label);">
+                            <li>Sistema inactivo. Responda al asistente para iniciar el análisis.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="actionButtons" class="action-buttons">
+                    <div class="row-btns">
+                        <button id="pdfReportBtn" class="btn"><i class="fas fa-file-pdf"></i> GENERAR REPORTE PDF</button>
+                        <button id="scheduleBtn" class="btn" style="background: white; border: 2px solid var(--border-light);"><i class="fas fa-calendar"></i> AGENDAR CITA</button>
+                    </div>
+                    <button id="resetBtn" class="btn" style="background: #e2e8f0; color: var(--text-main);"><i class="fas fa-arrow-left"></i> VOLVER AL INICIO</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="modalCita" class="modal">
+    <div class="modal-content">
+        <h3 style="color: var(--text-main); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;"><i class="fas fa-clock" style="color: var(--traxion-green-hover);"></i> AGENDAR INTERVENCIÓN</h3>
+        
+        <div class="form-grid" style="gap: 1rem;">
+            <div class="form-group"><label>Fecha programada</label><input type="date" id="appointmentDate"></div>
+            <div class="form-group"><label>Horario</label><input type="time" id="appointmentTime"></div>
+            <div class="form-group full-width">
+                <label>Taller / Hub de Servicio Traxión</label>
+                <select id="workshop">
+                    <option>Base Central Traxión (CDMX)</option>
+                    <option>Hub Logístico Tlalnepantla (Edo. Méx.)</option>
+                    <option>Complejo Logístico Cuautitlán (Edo. Méx.)</option>
+                    <option>Hub Logístico Querétaro</option>
+                    <option>Base Operativa Monterrey Norte</option>
+                    <option>Centro de Distribución Guadalajara</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem; flex-wrap: wrap;">
+            <button id="confirmCitaBtn" class="btn" style="flex: 1; min-width: 150px;">CONFIRMAR CITA</button>
+            <button id="closeModalBtn" class="btn" style="background: #eef2f5; color: var(--text-main); border: 1px solid var(--border-light); flex: 1; min-width: 150px;">CANCELAR</button>
+        </div>
+    </div>
+</div>
+
+<div id="warningModal" class="modal">
+    <div class="modal-content" style="text-align: center;">
+        <h3 style="color: var(--risk-med); margin-bottom: 1rem;"><i class="fas fa-exclamation-triangle"></i> ATENCIÓN</h3>
+        <p style="margin-bottom: 2rem; color: var(--text-main); font-weight: 600; font-family: 'Inter', sans-serif; font-size: 0.95rem;">Aún no agendas tu cita para la intervención de esta unidad.</p>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button id="goToScheduleBtn" class="btn" style="flex: 1; min-width: 160px;">AGENDAR AHORA</button>
+            <button id="forcePdfBtn" class="btn" style="background: #eef2f5; color: var(--text-main); border: 1px solid var(--border-light); flex: 1; min-width: 160px;">GENERAR SIN CITA</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 0;
+    let activeFlow = [];
+    let flowData = []; 
+    let truckInfo = {};
+    let answers = { faultCode: null, months: null, km: null, habits: null };
+    
+    let appointmentInfo = null; 
+    let monitoringActive = false;
+    let audioCtx = null;
+
+    const chatMessagesDiv = document.getElementById('chatMessages');
+    const chatInputArea = document.getElementById('chatInputArea');
+    const tireImage = document.getElementById('tireImage');
+    const truckPivot = document.getElementById('truckPivot');
+    const truckBox = document.getElementById('truckBox');
+    const truckImage = document.getElementById('truckImage');
+    const speedCanvas = document.getElementById('speedCanvas');
+    const ctx = speedCanvas.getContext('2d');
+
+    const riskTruckImages = {
+        BAJO: "camion_bien.png", 
+        MEDIO: "camion_humo.png",
+        ALTO: "camion_feo.png"  
+    };
+
+    const flows = {
+        "Preventivo": [
+            {
+                type: "buttons",
+                question: "Considerando la revisión de frenos, llantas y fluidos, clasifique el estado inicial del reporte:",
+                options: [
+                    { text: "Ninguna / Óptimo", val: "bajo" },
+                    { text: "Leve / Desgaste Menor", val: "leve" },
+                    { text: "Moderada", val: "medio" },
+                    { text: "Alto Riesgo / Crítico", val: "alto" }
+                ]
+            },
+            {
+                type: "inputs",
+                question: "Para la evaluación de rutina, indique los meses transcurridos desde el último mantenimiento y los kilómetros recorridos desde la última revisión:"
+            },
+            {
+                type: "buttons",
+                question: "Finalmente, clasifique los hábitos de conducción predominantes del operador y presencia de vibraciones/ruidos leves:",
+                options: [
+                    { text: "Normal", val: "normal" },
+                    { text: "Agresivo", val: "agresivo" }
+                ]
+            }
+        ],
+        "Correctivo": [
+            {
+                type: "buttons",
+                question: "Basado en la falla actual y los síntomas visibles (ruidos, pérdida de potencia), clasifique la severidad del reporte:",
+                options: [
+                    { text: "Ninguna / Óptimo", val: "bajo" },
+                    { text: "Leve / Desgaste Menor", val: "leve" },
+                    { text: "Moderada", val: "medio" },
+                    { text: "Alto Riesgo / Crítico", val: "alto" }
+                ]
+            },
+            {
+                type: "buttons",
+                question: "¿Cuándo comenzó la anomalía y cuál es el impacto en la operación de la unidad?",
+                options: [
+                    { text: "Reciente / Sin impacto", val: "normal" },
+                    { text: "Días / Impacto parcial", val: "agresivo" },
+                    { text: "Inmovilizada", val: "alto" }
+                ]
+            },
+            {
+                type: "buttons",
+                question: "¿La unidad continúa operando a pesar del desperfecto detectado?",
+                options: [
+                    { text: "Sí, operando", val: "normal" },
+                    { text: "No, requiere grúa", val: "alto" }
+                ]
+            },
+            {
+                type: "inputs",
+                question: "Indique los meses transcurridos desde el último mantenimiento y los kilómetros recorridos desde la última revisión:"
+            }
+        ],
+        "Predictivo Avanzado": [
+            {
+                type: "buttons",
+                question: "Según el análisis de tendencias, alertas previas e historial reciente, clasifique el estado inicial del reporte:",
+                options: [
+                    { text: "Ninguna / Óptimo", val: "bajo" },
+                    { text: "Leve / Desgaste Menor", val: "leve" },
+                    { text: "Moderada", val: "medio" },
+                    { text: "Alto Riesgo / Crítico", val: "alto" }
+                ]
+            },
+            {
+                type: "buttons",
+                question: "¿Qué indican las condiciones operativas y variaciones en el desempeño de la unidad?",
+                options: [
+                    { text: "Comportamiento estable", val: "normal" },
+                    { text: "Patrones anormales / Degradación", val: "agresivo" }
+                ]
+            },
+            {
+                type: "buttons",
+                question: "Indique la frecuencia de anomalías y alertas críticas registradas en la telemetría:",
+                options: [
+                    { text: "Sin alertas frecuentes", val: "normal" },
+                    { text: "Múltiples alertas recurrentes", val: "agresivo" }
+                ]
+            },
+            {
+                type: "inputs",
+                question: "Para cruzar las variables, indique los meses transcurridos desde el último mantenimiento y los kilómetros recorridos desde la última revisión:"
+            }
+        ]
+    };
+
+    function addBotMsg(text) {
+        const div = document.createElement('div'); div.className = 'bot-msg'; div.innerHTML = text; 
+        chatMessagesDiv.appendChild(div); chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+    }
+
+    function addUserMsg(text) {
+        const div = document.createElement('div'); div.className = 'user-msg'; div.innerText = text; 
+        chatMessagesDiv.appendChild(div); chatMessagesDiv.scrollTop = chatMessagesDiv.scrollHeight;
+    }
+
+    function calculateRisk() {
+        const { faultCode, months, km, habits } = answers;
+        if (faultCode === 'alto' || habits === 'alto' || months > 6 || km > 5000) return "ALTO";
+        if (((faultCode === 'leve' || faultCode === 'medio') && (months > 3 || km > 3000)) || habits === 'agresivo') return "MEDIO";
+        return "BAJO";
+    }
+
+    function getCosts(risk) {
+        let expectedCost = risk === "BAJO" ? 0 : (risk === "MEDIO" ? 15000 : 85000);
+        let prevCost = risk === "BAJO" ? 5000 : (risk === "MEDIO" ? 8000 : 12000);
+        return { expectedCost: expectedCost, prevCost: prevCost, savings: expectedCost - prevCost };
+    }
+
+    function getRecommendation(risk) {
+        if (risk === "BAJO") return "Programar revisión en 30 días.";
+        if (risk === "MEDIO") return "Recomendar revisión en 15 días.";
+        return "Intervención en un máximo de 24 horas.";
+    }
+
+    function updateVisuals() {
+        if(!monitoringActive) return;
+        const currentRisk = calculateRisk();
+        let angle = currentRisk === "BAJO" ? -60 : (currentRisk === "MEDIO" ? 0 : 60);
+
+        truckPivot.style.transform = `rotate(${angle}deg)`;
+        truckBox.style.transform = `rotate(${-angle}deg)`;
+
+        if(currentRisk === "BAJO") {
+            tireImage.style.animationDuration = "4s";
+            document.getElementById('riskAlert').style.color = "#10b981";
+            document.getElementById('riskAlert').innerText = "PRIORIDAD DE MANTENIMIENTO: BAJA";
+            truckBox.classList.remove('shake-heavy');
+        } else if(currentRisk === "MEDIO") {
+            tireImage.style.animationDuration = "2s";
+            document.getElementById('riskAlert').style.color = "#f59e0b";
+            document.getElementById('riskAlert').innerText = "PRIORIDAD DE MANTENIMIENTO: MEDIA";
+            truckBox.classList.remove('shake-heavy');
+        } else {
+            tireImage.style.animationDuration = "0.5s";
+            document.getElementById('riskAlert').style.color = "#ef4444";
+            document.getElementById('riskAlert').innerText = "PRIORIDAD DE MANTENIMIENTO: ALTA (CRÍTICA)";
+            truckBox.classList.add('shake-heavy'); 
+            playAlertTone();
+        }
+
+        truckImage.src = riskTruckImages[currentRisk];
+        document.getElementById('labelRiesgo').innerText = currentRisk;
+        document.getElementById('labelRiesgo').style.color = currentRisk === "BAJO" ? "#10b981" : (currentRisk === "MEDIO" ? "#f59e0b" : "#ef4444");
+
+        updateTelemetryBox();
+    }
+
+    function drawGauge() {
+        const w = 380; 
+        const h = 230; 
+        speedCanvas.width = w;
+        speedCanvas.height = h;
+        const cx = w/2, cy = h - 10, r = 160; 
+        ctx.clearRect(0,0,w,h);
+
+        const sections = [
+            {start: Math.PI, end: Math.PI + Math.PI/3, color: "#10b981", label: "BAJO"},
+            {start: Math.PI + Math.PI/3, end: Math.PI + (2*Math.PI)/3, color: "#f59e0b", label: "MEDIO"},
+            {start: Math.PI + (2*Math.PI)/3, end: 2*Math.PI, color: "#ef4444", label: "ALTO"}
+        ];
+
+        ctx.lineWidth = 25; 
+        ctx.font = "bold 13px Inter"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+
+        sections.forEach((s) => {
+            ctx.beginPath(); ctx.arc(cx, cy, r, s.start, s.end);
+            ctx.strokeStyle = s.color; ctx.stroke();
+            let textAng = (s.start + s.end) / 2;
+            let tx = cx + Math.cos(textAng)*(r + 30); 
+            let ty = cy + Math.sin(textAng)*(r + 30);
+            ctx.fillStyle = s.color; ctx.fillText(s.label, tx, ty);
+        });
+    }
+
+    window.addEventListener('resize', () => { if(monitoringActive) drawGauge(); });
+
+    function renderStep() {
+        chatInputArea.innerHTML = "";
+        
+        if (currentStep >= activeFlow.length) {
+            finish();
+            return;
+        }
+
+        const stepData = activeFlow[currentStep];
+        addBotMsg(stepData.question);
+
+        if (stepData.type === "buttons") {
+            stepData.options.forEach(opt => {
+                const b = document.createElement('button'); b.className = 'btn'; b.innerText = opt.text;
+                b.onclick = () => { 
+                    if (currentStep === 0) answers.faultCode = opt.val;
+                    else if (opt.val === 'agresivo' || opt.val === 'alto') answers.habits = opt.val; 
+
+                    flowData.push({ question: stepData.question, answer: opt.text });
+                    addUserMsg(opt.text); 
+                    currentStep++; 
+                    updateVisuals(); 
+                    renderStep(); 
+                };
+                chatInputArea.appendChild(b);
+            });
+        } else if (stepData.type === "inputs") {
+            chatInputArea.innerHTML = `
+                <div class="input-group">
+                    <input type="number" id="mInp" placeholder="Meses" min="0"> 
+                    <input type="number" id="kInp" placeholder="Kilómetros" min="0"> 
+                    <button class="btn" onclick="saveMandK('${stepData.question}')">Confirmar Datos</button>
+                </div>
+            `;
+        }
+    }
+
+    function saveMandK(questionText) { 
+        let m = parseInt(document.getElementById('mInp').value);
+        let k = parseInt(document.getElementById('kInp').value);
+
+        if(isNaN(m) || isNaN(k) || m < 0 || k < 0) { 
+            addBotMsg("<b>ALERTA DE SISTEMA:</b> Información faltante. Es estrictamente necesario proporcionar los meses transcurridos desde el último mantenimiento y los kilómetros desde la última revisión para evaluar el riesgo mecánico. Por favor, ingrese los datos requeridos para continuar el análisis.");
+            return; 
+        } 
+        
+        answers.months = m; 
+        answers.km = k; 
+        flowData.push({ question: "Meses transcurridos y Kilómetros recorridos reportados:", answer: `${m} meses | ${k} km` });
+        addUserMsg(`Meses: ${m} | Kilómetros: ${k}`); 
+        currentStep++; 
+        updateVisuals(); 
+        renderStep(); 
+    }
+
+    function finish() {
+        const risk = calculateRisk();
+        const costs = getCosts(risk);
+        const rec = getRecommendation(risk);
+        
+        monitoringActive = false; 
+        addBotMsg(`<b>ANÁLISIS COMPLETADO</b><br><br><b>Clasificación de Riesgo Mecánico:</b> ${risk.toUpperCase()}<br><br><b>Recomendación Ejecutiva:</b><br>${rec}<br><br>Gracias, ten buen día. Reporte finalizado.`);
+        
+        document.getElementById('chatInputArea').innerHTML = "<div style='font-size:0.9rem;color:var(--text-label); font-weight: 600; text-align:center; width:100%;'>Flujo completado. Utilice las opciones operativas inferiores.</div>";
+        document.getElementById('actionButtons').style.display = "flex";
+    }
+
+    function updateTelemetryBox() {
+        const risk = calculateRisk();
+        const costs = getCosts(risk);
+        const rec = getRecommendation(risk);
+        
+        document.getElementById('supuestosText').innerHTML = `
+            <ul style="color: var(--text-main); margin-top:10px; font-size: 0.9rem;">
+                <li><strong>Unidad Operativa:</strong> ${truckInfo.id}</li>
+                <li><strong>Mantenimiento Solicitado:</strong> ${truckInfo.maintType}</li>
+                <li><strong>Meses transcurridos:</strong> ${answers.months !== null ? answers.months : '--'}</li>
+                <li><strong>Kilometraje recorrido:</strong> ${answers.km !== null ? answers.km : '--'}</li>
+                <li><strong>Nivel de Riesgo Calculado:</strong> <b style="color:${risk === 'ALTO' ? '#ef4444' : risk === 'MEDIO' ? '#f59e0b' : '#10b981'};">${risk}</b></li>
+            </ul>
+            
+            <div class="recommendation-box">
+                <p style="margin-bottom: 5px;"><strong>Costo de inactividad estimado (No actuar):</strong> $${costs.expectedCost.toLocaleString()} MXN</p>
+                <p style="margin-bottom: 10px;"><strong>Ahorro potencial estimado:</strong> <span style="color:var(--traxion-green-hover); font-weight:bold;">$${costs.savings.toLocaleString()} MXN</span></p>
+                <p style="color: #1e2a2e; font-weight:600; line-height: 1.4;">Recomendación Técnica: <span style="font-weight:normal;">${rec}</span></p>
+            </div>
+        `;
+    }
+
+    function playAlertTone() {
+        if(!audioCtx) audioCtx = new AudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.frequency.value = 880; gain.gain.value = 0.1;
+        osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.5);
+    }
+
+    document.getElementById('submitFormBtn').onclick = () => {
+        truckInfo = { 
+            id: document.getElementById('truckId').value.trim(), 
+            driver: document.getElementById('driverName').value.trim(),
+            email: document.getElementById('driverEmail').value.trim(),
+            maintType: document.getElementById('maintType').value,
+            state: document.getElementById('generalState').value.trim()
+        };
+        
+        if(!truckInfo.id || !truckInfo.driver || !truckInfo.email) { 
+            alert("Por favor complete los datos obligatorios (Unidad, Conductor, Email) para continuar."); return; 
+        }
+        
+        document.getElementById('introContainer').style.display = 'none';
+        document.getElementById('analysisPanel').style.display = 'grid';
+        document.getElementById('dispId').innerText = truckInfo.id;
+        
+        monitoringActive = true; 
+        appointmentInfo = null; 
+        currentStep = 0;
+        answers = { faultCode: null, months: null, km: null, habits: null };
+        flowData = [];
+        
+        activeFlow = flows[truckInfo.maintType];
+
+        const greeting = `Hola, soy Traxionini. ${truckInfo.driver}, hemos recibido tus datos de la unidad ${truckInfo.id} correctamente. Ayúdame a proporcionarme los siguientes datos para realizar una evaluación inicial del estado del vehículo enfocada en mantenimiento <b>${truckInfo.maintType}</b>.`;
+        addBotMsg(greeting);
+
+        setTimeout(() => {
+            const explanation = `Nota de alcance: Este sistema orienta la decisión operativa y evalúa el riesgo mecánico, pero no sustituye una inspección técnica certificada.<br><br>Para nuestra clasificación del estado inicial usaremos las siguientes categorías:<br>• <b>Ninguna / Óptimo:</b> Ausencia de anomalías relevantes o desgaste normal.<br>• <b>Leve / Desgaste menor:</b> Condición sin criticidad operativa inmediata.<br>• <b>Moderada:</b> Posibles fallas próximas, desgaste importante o impacto parcial.<br>• <b>Alto riesgo / Crítico:</b> Condiciones que requieren atención inmediata en taller.`;
+            addBotMsg(explanation);
+            
+            setTimeout(() => { 
+                drawGauge();
+                renderStep(); 
+                updateVisuals(); 
+            }, 1500);
+        }, 1000);
+    };
+
+    document.getElementById('resetBtn').onclick = () => {
+        document.getElementById('analysisPanel').style.display = 'none';
+        document.getElementById('introContainer').style.display = 'grid'; 
+        chatMessagesDiv.innerHTML = ''; currentStep = 0;
+        answers = { faultCode: null, months: null, km: null, habits: null };
+        flowData = [];
+        monitoringActive = false; appointmentInfo = null; 
+        
+        truckPivot.style.transform = `rotate(-60deg)`; truckBox.style.transform = `rotate(60deg)`;
+        tireImage.style.animationDuration = "4s"; truckImage.src = riskTruckImages["BAJO"];
+        document.getElementById('riskAlert').innerText = "ESPERANDO DATOS PARA CÁLCULO DE RIESGO...";
+        document.getElementById('riskAlert').style.color = "var(--text-main)";
+        document.getElementById('supuestosText').innerHTML = "<ul style='color: var(--text-label);'><li>Sistema inactivo. Responda al asistente para iniciar el análisis.</li></ul>";
+        document.getElementById('actionButtons').style.display = "none";
+        document.getElementById('labelRiesgo').innerText = "BAJO"; document.getElementById('labelRiesgo').style.color = "#10b981";
+        ctx.clearRect(0,0, speedCanvas.width, speedCanvas.height);
+    };
+
+    document.getElementById('scheduleBtn').onclick = () => document.getElementById('modalCita').style.display = "flex";
+    document.getElementById('closeModalBtn').onclick = () => document.getElementById('modalCita').style.display = "none";
+    document.getElementById('confirmCitaBtn').onclick = () => {
+        let date = document.getElementById('appointmentDate').value;
+        let time = document.getElementById('appointmentTime').value;
+        let workshop = document.getElementById('workshop').value;
+        
+        if(!date || !time) { alert("Acción requerida: Seleccione fecha y horario válidos."); return; }
+        appointmentInfo = { date, time, workshop }; 
+        alert(`Confirmación: Cita agendada para el ${date} a las ${time} hrs en ${workshop}.`);
+        document.getElementById('modalCita').style.display = "none";
+    };
+
+    document.getElementById('pdfReportBtn').onclick = () => {
+        if (!appointmentInfo) document.getElementById('warningModal').style.display = "flex";
+        else generatePDFDocument();
+    };
+
+    document.getElementById('goToScheduleBtn').onclick = () => {
+        document.getElementById('warningModal').style.display = "none";
+        document.getElementById('modalCita').style.display = "flex";
+    };
+
+    document.getElementById('forcePdfBtn').onclick = () => {
+        document.getElementById('warningModal').style.display = "none";
+        generatePDFDocument();
+    };
+
+    function generatePDFDocument() {
+        const risk = calculateRisk();
+        const costs = getCosts(risk);
+        const rec = getRecommendation(risk);
+        
+        let appointmentHTML = appointmentInfo ? `
+            <div style="background: #f4f7fc; padding: 10px; border-left: 5px solid #D0DF00; margin-bottom: 10px; page-break-inside: avoid;">
+                <h3 style="margin: 0 0 6px 0; font-size: 13px;">4. INTERVENCIÓN PROGRAMADA</h3>
+                <p style="margin: 2px 0;"><strong>Fecha de Cita:</strong> ${appointmentInfo.date} | <strong>Horario:</strong> ${appointmentInfo.time} hrs.</p>
+                <p style="margin: 2px 0;"><strong>Ubicación Asignada:</strong> ${appointmentInfo.workshop}</p>
+            </div>
+        ` : `
+            <div style="background: #fff5f5; padding: 10px; border-left: 5px solid #ef4444; margin-bottom: 10px; page-break-inside: avoid;">
+                <h3 style="margin: 0 0 6px 0; font-size: 13px; color: #ef4444;">4. ESTADO DE INTERVENCIÓN</h3>
+                <p style="margin: 2px 0; font-weight: bold; color: #ef4444;">ACCIÓN PENDIENTE: Unidad sin cita agendada en taller.</p>
+            </div>
+        `;
+
+        let qaListHTML = "";
+        flowData.forEach(item => {
+            qaListHTML += `
+                <div style="margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e2e8f0; page-break-inside: avoid;">
+                    <p style="margin: 0 0 4px 0; font-weight: bold; color: #1e2a2e;">${item.question}</p>
+                    <p style="margin: 0; color: #333;">Respuesta: ${item.answer}</p>
+                </div>`;
+        });
+
+        const content = `
+            <div style="font-family: Arial, sans-serif; color: #1e2a2e; font-size: 12px; line-height: 1.5; padding: 20px;">
+                
+                <div style="border-bottom: 3px solid #D0DF00; padding-bottom: 10px; margin-bottom: 20px;">
+                    <h2 style="color: #1e2a2e; margin: 0; font-size: 20px; text-transform: uppercase;">REPORTE EJECUTIVO DE MANTENIMIENTO PREDICTIVO</h2>
+                    <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 12px;">Traxionini Diagnostics AI</p>
+                </div>
+                
+                <table style="width: 100%; margin-bottom: 20px; border-collapse: collapse; font-size: 12px;">
+                    <tr>
+                        <td style="padding: 6px 0; width: 50%;"><strong>Fecha de Emisión:</strong> ${new Date().toLocaleDateString()}</td>
+                        <td style="padding: 6px 0; width: 50%;"><strong>Conductor Asignado:</strong> ${truckInfo.driver}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 0;"><strong>ID Unidad Económica:</strong> ${truckInfo.id}</td>
+                        <td style="padding: 6px 0;"><strong>Email:</strong> ${truckInfo.email}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 0; background: #f4f7fc;" colspan="2"><strong>Tipo de Mantenimiento Solicitado:</strong> ${truckInfo.maintType}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 0;" colspan="2"><strong>Observaciones Previas Iniciales:</strong> ${truckInfo.state || 'Ninguna observación capturada en el formulario.'}</td>
+                    </tr>
+                </table>
+
+                <div style="margin-bottom: 20px; page-break-inside: avoid;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 14px; background: #f4f7fc; padding: 8px; border-left: 4px solid #D0DF00;">1. PARÁMETROS OPERATIVOS RECOPILADOS</h3>
+                    ${qaListHTML}
+                </div>
+
+                <div style="margin-bottom: 20px; page-break-inside: avoid;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 14px; background: #f4f7fc; padding: 8px; border-left: 4px solid #D0DF00;">2. EVALUACIÓN Y PARÁMETROS FINANCIEROS</h3>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                        <tr>
+                            <td style="padding: 6px 0; width: 50%;"><strong>Nivel de Riesgo Calculado:</strong> <span style="font-weight: bold; color: ${risk === 'ALTO' ? '#ef4444' : risk === 'MEDIO' ? '#f59e0b' : '#10b981'};">${risk}</span></td>
+                            <td style="padding: 6px 0; width: 50%;"><strong>Costo Estimado de Inactividad:</strong> $${costs.expectedCost.toLocaleString()} MXN</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 6px 0;"><strong>Costo Mantenimiento Preventivo:</strong> $${costs.prevCost.toLocaleString()} MXN</td>
+                            <td style="padding: 6px 0;"><strong>Ahorro Potencial Proyectado:</strong> <span style="color:#10b981; font-weight:bold;">$${costs.savings.toLocaleString()} MXN</span></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="margin-bottom: 20px; page-break-inside: avoid;">
+                    <h3 style="margin: 0 0 10px 0; font-size: 14px; background: #f4f7fc; padding: 8px; border-left: 4px solid #D0DF00;">3. RECOMENDACIÓN TÉCNICA FINAL</h3>
+                    <p style="font-weight: normal; margin: 0; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; line-height: 1.6;">${rec}</p>
+                </div>
+
+                ${appointmentHTML}
+
+                <p style="text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0; margin-top: 30px; padding-top: 10px; page-break-inside: avoid;">Documento autogenerado. Uso exclusivo del Grupo Traxión, S.A.B. de C.V. Las reglas aplicadas orientan la decisión y no sustituyen una inspección técnica certificada.</p>
+            </div>
+        `;
+        
+        const tempElement = document.createElement('div');
+        tempElement.innerHTML = content;
+        
+        const opt = { 
+            margin: 0.5, 
+            filename: `Reporte_Traxion_${truckInfo.id}.pdf`, 
+            image: { type: 'jpeg', quality: 1.0 }, 
+            html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 }, 
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        
+        html2pdf().set(opt).from(tempElement).save();
+    }
+</script>
+</body>
+</html>
